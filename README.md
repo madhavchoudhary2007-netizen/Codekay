@@ -1,35 +1,42 @@
 # Codekay
 
-A cross-platform daily coding challenge application built with Flutter and Firebase. Codekay helps developers sharpen their problem-solving skills through daily coding questions of varying difficulty levels.
+A coding challenge app built with Flutter and Firebase. Users sign in with email and password and see a coding question stored in Firestore.
 
 ## Features
 
-- **Daily Coding Challenges**: Access coding questions with varying difficulty levels (Easy, Medium, Hard)
-- **User Authentication**: Secure email/password authentication powered by Firebase Auth
-- **Real-time Updates**: Questions are delivered in real-time using Firestore
-- **Cross-Platform**: Runs on iOS, Android, Web, Windows, macOS, and Linux
-- **Clean UI**: Modern Material Design 3 interface for an intuitive user experience
-- **Answer Submission**: Write and submit solutions directly in the app
+- Email/password sign-up, login and sign-out with Firebase Auth
+- Coding question read from Firestore, updating in real time
+- Difficulty labels (Easy, Medium, Hard)
+- Answer input field
+- Material Design 3 interface
+
+### Current limitations
+
+- Submitted answers are **not saved**. The app shows a confirmation and clears the field.
+- There is no daily rotation. The app shows the first document in the `questions` collection.
+
+## Platform Support
+
+| Platform | Status |
+|----------|--------|
+| Android | Configured |
+| iOS, macOS, Web, Windows | Project files exist, but Firebase is not configured for them |
+| Linux | Not supported by the Firebase Auth and Firestore plugins |
 
 ## Getting Started
 
 ### Prerequisites
 
-- Flutter SDK (3.0.0 or higher)
-- Dart SDK (3.0.0 or higher)
-- Firebase project with Authentication and Firestore enabled
-- Platform-specific requirements:
-  - **iOS**: Xcode 14+ and CocoaPods
-  - **Android**: Android Studio with Android SDK 21+
-  - **Web**: Modern web browser
-  - **Desktop**: Platform-specific build tools
+- Flutter 3.38 (tested with 3.38.5; newer releases require a newer Gradle version than this project uses)
+- Android Studio or the Android SDK
+- A Firebase project with Email/Password authentication and Firestore enabled
 
 ### Installation
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/yourusername/codekay.git
-   cd codekay
+   git clone https://github.com/madhavchoudhary2007-netizen/Codekay.git
+   cd Codekay
    ```
 
 2. Install dependencies:
@@ -41,7 +48,9 @@ A cross-platform daily coding challenge application built with Flutter and Fireb
    - Create a Firebase project at [Firebase Console](https://console.firebase.google.com)
    - Enable Authentication (Email/Password provider)
    - Create a Firestore database
-   - Update the Firebase configuration in `lib/config/firebase_config.dart`
+   - Register an Android app with the package name `com.gdg.daily_coding_app`
+   - Replace `android/app/google-services.json` with your project's file
+   - Update the values in `lib/config/firebase_config.dart`
 
 4. Run the application:
    ```bash
@@ -107,38 +116,13 @@ service cloud.firestore {
 }
 ```
 
-## Building for Production
-
-### Android
+## Building
 
 ```bash
 flutter build apk --release
 ```
 
-### iOS
-
-```bash
-flutter build ios --release
-```
-
-### Web
-
-```bash
-flutter build web --release
-```
-
-### Desktop
-
-```bash
-# Windows
-flutter build windows --release
-
-# macOS
-flutter build macos --release
-
-# Linux
-flutter build linux --release
-```
+Release builds are currently signed with debug keys. Configure your own signing key before publishing.
 
 ## Testing
 
@@ -156,15 +140,9 @@ flutter test
 - `firebase_auth` - User authentication
 - `cloud_firestore` - Cloud database
 
-### Additional Dependencies
-- `provider` - State management
-- `flutter_markdown` - Markdown rendering support
-- `google_fonts` - Typography
-- `intl` - Internationalization
-
 ## Contributing
 
-Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for details on our code of conduct and the process for submitting pull requests.
+Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) for the code of conduct and the process for submitting pull requests.
 
 ## License
 

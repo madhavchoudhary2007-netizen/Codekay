@@ -26,7 +26,10 @@ void main() async {
 /// the initial navigation structure using [AuthWrapper].
 class CodekayApp extends StatelessWidget {
   /// Creates the root application widget
-  const CodekayApp({super.key});
+  const CodekayApp({super.key, this.home = const AuthWrapper()});
+
+  /// First screen shown; replaceable in tests.
+  final Widget home;
 
   @override
   Widget build(BuildContext context) {
@@ -45,8 +48,7 @@ class CodekayApp extends StatelessWidget {
       // Disable debug banner in development mode
       debugShowCheckedModeBanner: false,
 
-      // Initial route uses AuthWrapper to handle authentication state
-      home: const AuthWrapper(),
+      home: home,
     );
   }
 }

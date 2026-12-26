@@ -1,95 +1,91 @@
-/// Widget tests for the Codekay application
-///
-/// Tests the core functionality of the app including widget rendering,
-/// navigation, and user interactions.
-library;
-
+import 'package:daily_coding_app/main.dart';
+import 'package:daily_coding_app/models/coding_question.dart';
+import 'package:daily_coding_app/screens/login_screen.dart';
+import 'package:daily_coding_app/utils/theme_helper.dart';
+import 'package:daily_coding_app/widgets/answer_input.dart';
+import 'package:daily_coding_app/widgets/empty_questions_view.dart';
+import 'package:daily_coding_app/widgets/question_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:daily_coding_app/main.dart';
+
+Widget wrap(Widget child) =>
+    MaterialApp(home: Scaffold(body: SingleChildScrollView(child: child)));
 
 void main() {
-  group('CodekayApp Widget Tests', () {
-    testWidgets('App initializes and displays MaterialApp',
-        (WidgetTester tester) async {
-      // Build the app and trigger a frame
-      await tester.pumpWidget(const CodekayApp());
+  testWidgets('app is configured with title and theme', (tester) async {
+    await tester.pumpWidget(const CodekayApp(home: SizedBox()));
 
-      // Verify that MaterialApp is present
-      expect(find.byType(MaterialApp), findsOneWidget);
+    final app = tester.widget<MaterialApp>(find.byType(MaterialApp));
+    expect(app.title, 'Codekay');
+    expect(app.theme?.useMaterial3, isTrue);
+    expect(app.debugShowCheckedModeBanner, isFalse);
+  });
+
+  group('CodingQuestion.fromFirestore', () {
+    test('reads fields and ignores difficulty case', () {
+      final question = CodingQuestion.fromFirestore('1', {
+        'title': 'Two Sum',
+        'description': 'Find two numbers.',
+        'difficulty': 'HARD',
+      });
+
+      expect(question.title, 'Two Sum');
+      expect(question.description, 'Find two numbers.');
+      expect(question.difficulty, QuestionDifficulty.hard);
     });
 
-    testWidgets('App uses correct title', (WidgetTester tester) async {
-      // Build the app
-      await tester.pumpWidget(const CodekayApp());
+    test('falls back to defaults for missing fields', () {
+      final question = CodingQuestion.fromFirestore('1', {});
 
-      // Verify app title
-      final MaterialApp app = tester.widget(find.byType(MaterialApp));
-      expect(app.title, 'Codekay');
-    });
-
-    testWidgets('App uses Material Design 3', (WidgetTester tester) async {
-      // Build the app
-      await tester.pumpWidget(const CodekayApp());
-
-      // Verify Material 3 is enabled
-      final MaterialApp app = tester.widget(find.byType(MaterialApp));
-      expect(app.theme?.useMaterial3, true);
-    });
-
-    testWidgets('App has deep purple color scheme',
-        (WidgetTester tester) async {
-      // Build the app
-      await tester.pumpWidget(const CodekayApp());
-
-      // Verify color scheme is based on deep purple
-      final MaterialApp app = tester.widget(find.byType(MaterialApp));
-      expect(app.theme?.colorScheme.primary, isNotNull);
-    });
-
-    testWidgets('Debug banner is disabled', (WidgetTester tester) async {
-      // Build the app
-      await tester.pumpWidget(const CodekayApp());
-
-      // Verify debug banner is disabled
-      final MaterialApp app = tester.widget(find.byType(MaterialApp));
-      expect(app.debugShowCheckedModeBanner, false);
+      expect(question.title, 'Untitled Question');
+      expect(question.description, 'No description available');
+      expect(question.difficulty, QuestionDifficulty.medium);
     });
   });
 
-  group('Model Tests', () {
-    test('QuestionDifficulty enum has correct values', () {
-      // Verify all difficulty levels exist
-      expect(QuestionDifficulty.values.length, 3);
-      expect(QuestionDifficulty.values,
-          contains(QuestionDifficulty.easy));
-      expect(QuestionDifficulty.values,
-          contains(QuestionDifficulty.medium));
-      expect(QuestionDifficulty.values,
-          contains(QuestionDifficulty.hard));
-    });
+  test('each difficulty has its own color', () {
+    final colors =
+        QuestionDifficulty.values.map(ThemeHelper.getDifficultyColor).toSet();
+
+    expect(colors.length, QuestionDifficulty.values.length);
   });
 
-  group('Theme Helper Tests', () {
-    test('getDifficultyColor returns correct colors for each difficulty', () {
-      // Test easy difficulty color
-      final easyColor =
-          ThemeHelper.getDifficultyColor(QuestionDifficulty.easy);
-      expect(easyColor, Colors.green.shade100);
+  testWidgets('login screen toggles to sign up', (tester) async {
+    await tester.pumpWidget(const MaterialApp(home: LoginScreen()));
 
-      // Test medium difficulty color
-      final mediumColor =
-          ThemeHelper.getDifficultyColor(QuestionDifficulty.medium);
-      expect(mediumColor, Colors.orange.shade100);
+    await tester.tap(find.text('Create Account'));
+    await tester.pump();
 
-      // Test hard difficulty color
-      final hardColor =
-          ThemeHelper.getDifficultyColor(QuestionDifficulty.hard);
-      expect(hardColor, Colors.red.shade100);
-    });
+    expect(find.text('Sign Up'), findsWidgets);
+    expect(find.text('Have Account? Login'), findsOneWidget);
+  });
+
+  testWidgets('question card shows question and user', (tester) async {
+    await tester.pumpWidget(wrap(const QuestionCard(
+      questionData: {'title': 'Two Sum', 'difficulty': 'easy'},
+      userEmail: 'dev@example.com',
+    )));
+
+    expect(find.text('Two Sum'), findsOneWidget);
+    expect(find.text('Easy'), findsOneWidget);
+    expect(find.text('Logged in as: dev@example.com'), findsOneWidget);
+  });
+
+  testWidgets('empty answer is rejected', (tester) async {
+    await tester.pumpWidget(wrap(const AnswerInput()));
+
+    await tester.tap(find.text('Submit Answer'));
+    await tester.pump();
+
+    expect(
+      find.text('Please write an answer before submitting'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('empty state explains how to add questions', (tester) async {
+    await tester.pumpWidget(wrap(const EmptyQuestionsView()));
+
+    expect(find.text('No questions available yet'), findsOneWidget);
   });
 }
-
-// Import necessary models and utilities for testing
-import 'package:daily_coding_app/models/coding_question.dart';
-import 'package:daily_coding_app/utils/theme_helper.dart';

@@ -43,8 +43,8 @@ We welcome suggestions for new features or improvements:
 
 1. Fork and clone the repository:
    ```bash
-   git clone https://github.com/yourusername/codekay.git
-   cd codekay
+   git clone https://github.com/madhavchoudhary2007-netizen/Codekay.git
+   cd Codekay
    ```
 
 2. Install dependencies:
@@ -74,7 +74,7 @@ We welcome suggestions for new features or improvements:
 ### Dart Style Guide
 
 - Follow the [Dart Style Guide](https://dart.dev/guides/language/effective-dart/style)
-- Use `flutter format` to format your code
+- Use `dart format` to format your code
 - Keep lines under 80 characters when practical
 - Use meaningful variable and function names
 
@@ -162,7 +162,6 @@ flutter test --coverage
 ### Writing Tests
 
 - Test files should be in the `test/` directory
-- Mirror the structure of the `lib/` directory
 - Name test files with `_test.dart` suffix
 - Group related tests using `group()`
 - Use descriptive test descriptions
